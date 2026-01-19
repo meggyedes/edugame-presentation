@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Milo van Zee - Presentation</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -28,14 +28,14 @@
         .slide {
             display: none;
             min-height: 100vh;
-            padding: 40px 60px 100px 60px; /* Extra bottom padding for nav buttons */
+            padding: 30px 40px 90px 40px; /* Reduced padding for more compact design */
             animation: fadeIn 0.5s ease;
         }
         .slide.active {
             display: flex;
             flex-direction: column;
             justify-content: flex-start; /* Changed from center to allow scrolling */
-            padding-top: 50px;
+            padding-top: 40px;
         }
 
         /* For slides with less content, center them */
@@ -46,22 +46,23 @@
 
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        h1 { font-size: clamp(2.2rem, 5.5vw, 3.8rem); color: #FFD700; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
-        h2 { font-size: clamp(1.6rem, 4vw, 2.7rem); color: #4FC3F7; margin-bottom: 30px; }
-        h3 { font-size: clamp(1.3rem, 2.8vw, 2rem); color: #81C784; margin: 20px 0 15px; }
+        /* Reduced font sizes for more compact design */
+        h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); color: #FFD700; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        h2 { font-size: clamp(1.3rem, 3.2vw, 2.2rem); color: #4FC3F7; margin-bottom: 20px; }
+        h3 { font-size: clamp(1.1rem, 2.3vw, 1.7rem); color: #81C784; margin: 15px 0 12px; }
 
-        p, li { font-size: clamp(1.1rem, 2vw, 1.5rem); line-height: 1.7; color: #E0E0E0; }
-        ul { margin-left: 40px; }
-        li { margin: 8px 0; }
+        p, li { font-size: clamp(0.9rem, 1.6vw, 1.2rem); line-height: 1.6; color: #E0E0E0; }
+        ul { margin-left: 30px; }
+        li { margin: 6px 0; }
 
-        .emoji { font-size: 2.2rem; margin-right: 10px; }
+        .emoji { font-size: clamp(1.5rem, 2.5vw, 2rem); margin-right: 8px; }
         .highlight { color: #FFD700; font-weight: bold; }
-        .team { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .team { display: flex; gap: 15px; flex-wrap: wrap; margin: 15px 0; }
         .team-member {
             background: rgba(255,255,255,0.1);
-            padding: 14px 22px;
+            padding: 10px 18px;
             border-radius: 10px;
-            font-size: 1.2rem;
+            font-size: clamp(0.95rem, 1.5vw, 1.1rem);
             position: relative;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -141,19 +142,19 @@
             transform: translateX(0) scale(1);
         }
 
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin: 20px 0; }
-        .card { background: linear-gradient(135deg, rgba(79,195,247,0.2), rgba(129,199,132,0.2)); padding: 22px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); }
-        .card h4 { color: #4FC3F7; font-size: clamp(1.1rem, 1.6vw, 1.45rem); margin-bottom: 10px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 15px 0; }
+        .card { background: linear-gradient(135deg, rgba(79,195,247,0.2), rgba(129,199,132,0.2)); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+        .card h4 { color: #4FC3F7; font-size: clamp(0.95rem, 1.4vw, 1.2rem); margin-bottom: 8px; }
 
-        .nav { position: fixed; bottom: 20px; right: 20px; display: flex; gap: 10px; z-index: 1000; background: rgba(10, 22, 40, 0.9); padding: 10px; border-radius: 12px; }
-        .nav button { padding: 12px 24px; font-size: 1.1rem; background: #4FC3F7; color: #0a1628; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        .nav { position: fixed; bottom: 15px; right: 15px; display: flex; gap: 8px; z-index: 1000; background: rgba(10, 22, 40, 0.9); padding: 8px; border-radius: 10px; }
+        .nav button { padding: 10px 20px; font-size: clamp(0.85rem, 1.3vw, 1rem); background: #4FC3F7; color: #0a1628; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
         .nav button:hover { background: #FFD700; transform: scale(1.05); }
 
-        .progress { position: fixed; top: 0; left: 0; height: 4px; background: #FFD700; transition: width 0.3s; z-index: 1001; }
-        .slide-counter { position: fixed; top: 20px; right: 30px; font-size: 1.1rem; color: #888; z-index: 1000; background: rgba(10, 22, 40, 0.8); padding: 5px 12px; border-radius: 15px; }
+        .progress { position: fixed; top: 0; left: 0; height: 3px; background: #FFD700; transition: width 0.3s; z-index: 1001; }
+        .slide-counter { position: fixed; top: 15px; right: 20px; font-size: clamp(0.85rem, 1.2vw, 1rem); color: #888; z-index: 1000; background: rgba(10, 22, 40, 0.8); padding: 4px 10px; border-radius: 12px; }
 
-        .biome-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin: 15px 0; }
-        .biome { padding: 15px 10px; border-radius: 10px; text-align: center; font-size: clamp(1rem, 1.3vw, 1.15rem); }
+        .biome-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin: 12px 0; }
+        .biome { padding: 12px 8px; border-radius: 8px; text-align: center; font-size: clamp(0.85rem, 1.2vw, 1rem); }
         .biome.beach { background: linear-gradient(135deg, #F5DEB3, #DEB887); color: #333; }
         .biome.jungle { background: linear-gradient(135deg, #228B22, #32CD32); }
         .biome.desert { background: linear-gradient(135deg, #EDC9AF, #D2B48C); color: #333; }
@@ -163,16 +164,16 @@
         .biome.savannah { background: linear-gradient(135deg, #DAA520, #F4A460); color: #333; }
         .biome.tundra { background: linear-gradient(135deg, #708090, #A9A9A9); }
 
-        .class-diagram { background: #1a2744; padding: 20px; border-radius: 15px; margin: 15px 0; overflow-x: auto; }
-        .class-box { background: #2d3a52; padding: 12px; border-radius: 8px; margin: 8px; display: inline-block; border-left: 4px solid #4FC3F7; font-size: clamp(0.85rem, 1.2vw, 1rem); }
+        .class-diagram { background: #1a2744; padding: 15px; border-radius: 12px; margin: 12px 0; overflow-x: auto; }
+        .class-box { background: #2d3a52; padding: 10px; border-radius: 6px; margin: 6px; display: inline-block; border-left: 3px solid #4FC3F7; font-size: clamp(0.75rem, 1.1vw, 0.9rem); }
         .class-box.entity { border-left-color: #81C784; }
         .class-box.manager { border-left-color: #FFD700; }
         .class-box.ui { border-left-color: #F48FB1; }
 
-        .quote { font-style: italic; padding: 15px 25px; background: rgba(255,215,0,0.1); border-left: 4px solid #FFD700; margin: 15px 0; border-radius: 0 10px 10px 0; }
+        .quote { font-style: italic; padding: 12px 20px; background: rgba(255,215,0,0.1); border-left: 3px solid #FFD700; margin: 12px 0; border-radius: 0 8px 8px 0; }
 
-        .tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
-        .tool { background: rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 20px; font-size: 1rem; }
+        .tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .tool { background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 16px; font-size: clamp(0.8rem, 1.2vw, 0.95rem); }
 
         /* Hide scrollbar in diagram containers too */
         .class-diagram {
@@ -185,17 +186,19 @@
 
         /* Responsive adjustments for smaller screens */
         @media (max-height: 700px) {
-            .slide { padding: 30px 40px 90px 40px; }
-            .slide.active { padding-top: 40px; }
-            h1 { margin-bottom: 15px; }
-            h2 { margin-bottom: 20px; }
-            h3 { margin: 15px 0 10px; }
-            .grid { gap: 12px; margin: 15px 0; }
-            .card { padding: 15px; }
-            li { margin: 5px 0; }
+            .slide { padding: 25px 30px 80px 30px; }
+            .slide.active { padding-top: 30px; }
+            h1 { margin-bottom: 12px; }
+            h2 { margin-bottom: 15px; }
+            h3 { margin: 12px 0 8px; }
+            .grid { gap: 10px; margin: 12px 0; }
+            .card { padding: 12px; }
+            li { margin: 4px 0; }
         }
 
         @media (max-width: 1200px) {
+            .slide { padding: 25px 35px 85px 35px; }
+            .grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
             #slide7 > .grid:first-of-type {
                 grid-template-columns: 1fr 1fr !important;
             }
@@ -211,21 +214,35 @@
         }
 
         @media (max-width: 900px) {
+            .slide { padding: 20px 25px 80px 25px; }
+            .grid { grid-template-columns: 1fr; gap: 10px; }
             #slide7 > .grid:first-of-type {
                 grid-template-columns: 1fr !important;
             }
         }
 
         @media (max-width: 768px) {
-            .slide { padding: 25px 25px 100px 25px; }
-            .slide.active { padding-top: 35px; }
-            .nav { bottom: 15px; right: 15px; }
-            .nav button { padding: 10px 18px; font-size: 0.9rem; }
-            ul { margin-left: 25px; }
-            .biome-grid { grid-template-columns: repeat(2, 1fr); }
+            .slide { padding: 20px 20px 90px 20px; }
+            .slide.active { padding-top: 30px; }
+            .nav { bottom: 10px; right: 10px; padding: 6px; gap: 6px; }
+            .nav button { padding: 8px 14px; font-size: 0.85rem; }
+            ul { margin-left: 20px; }
+            .biome-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .team { gap: 10px; }
             #slide7 > .grid:last-of-type {
-                grid-template-columns: 1fr 1fr !important;
+                grid-template-columns: 1fr !important;
             }
+        }
+
+        @media (max-width: 480px) {
+            .slide { padding: 15px 15px 85px 15px; }
+            .slide.active { padding-top: 25px; }
+            .nav button { padding: 6px 12px; font-size: 0.8rem; }
+            .slide-counter { top: 10px; right: 10px; font-size: 0.75rem; padding: 3px 8px; }
+            .grid { gap: 8px; }
+            .card { padding: 10px; }
+            ul { margin-left: 15px; }
+            .biome-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
