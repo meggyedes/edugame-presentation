@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milo van Zee - Presentation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        /* Hide scrollbar but keep scrolling */
+        html, body {
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+        html::-webkit-scrollbar, body::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0a1628;
+            color: #fff;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .slide {
+            display: none;
+            min-height: 100vh;
+            padding: 40px 60px 100px 60px; /* Extra bottom padding for nav buttons */
+            animation: fadeIn 0.5s ease;
+        }
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; /* Changed from center to allow scrolling */
+            padding-top: 50px;
+        }
+
+        /* For slides with less content, center them */
+        .slide.active.centered {
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: clamp(2.2rem, 5.5vw, 3.8rem); color: #FFD700; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        h2 { font-size: clamp(1.6rem, 4vw, 2.7rem); color: #4FC3F7; margin-bottom: 30px; }
+        h3 { font-size: clamp(1.3rem, 2.8vw, 2rem); color: #81C784; margin: 20px 0 15px; }
+
+        p, li { font-size: clamp(1.1rem, 2vw, 1.5rem); line-height: 1.7; color: #E0E0E0; }
+        ul { margin-left: 40px; }
+        li { margin: 8px 0; }
+
+        .emoji { font-size: 2.2rem; margin-right: 10px; }
+        .highlight { color: #FFD700; font-weight: bold; }
+        .team { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .team-member {
+            background: rgba(255,255,255,0.1);
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .team-member:hover {
+            background: rgba(79,195,247,0.25);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .team-member::after {
+            content: attr(data-role);
+            position: absolute;
+            bottom: calc(100% + 12px);
+            left: 50%;
+            transform: translateX(-50%) scale(0.8);
+            background: linear-gradient(135deg, #4FC3F7, #81C784);
+            color: #0a1628;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(79,195,247,0.4);
+        }
+        .team-member::before {
+            content: '';
+            position: absolute;
+            bottom: calc(100% + 4px);
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            border: 8px solid transparent;
+            border-top-color: #81C784;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .team-member:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+        .team-member:hover::before {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+        /* First team member - align tooltip to left to prevent overflow */
+        .team-member:first-child::after {
+            left: 0;
+            transform: translateX(0) scale(0.8);
+        }
+        .team-member:first-child::before {
+            left: 30px;
+            transform: translateX(0) scale(0);
+        }
+        .team-member:first-child:hover::after {
+            transform: translateX(0) scale(1);
+        }
+        .team-member:first-child:hover::before {
+            transform: translateX(0) scale(1);
+        }
+        /* Last team member - align tooltip to right to prevent overflow */
+        .team-member:last-child::after {
+            left: auto;
+            right: 0;
+            transform: translateX(0) scale(0.8);
+        }
+        .team-member:last-child::before {
+            left: auto;
+            right: 30px;
+            transform: translateX(0) scale(0);
+        }
+        .team-member:last-child:hover::after {
+            transform: translateX(0) scale(1);
+        }
+        .team-member:last-child:hover::before {
+            transform: translateX(0) scale(1);
+        }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin: 20px 0; }
+        .card { background: linear-gradient(135deg, rgba(79,195,247,0.2), rgba(129,199,132,0.2)); padding: 22px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); }
+        .card h4 { color: #4FC3F7; font-size: clamp(1.1rem, 1.6vw, 1.45rem); margin-bottom: 10px; }
+
+        .nav { position: fixed; bottom: 20px; right: 20px; display: flex; gap: 10px; z-index: 1000; background: rgba(10, 22, 40, 0.9); padding: 10px; border-radius: 12px; }
+        .nav button { padding: 12px 24px; font-size: 1.1rem; background: #4FC3F7; color: #0a1628; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        .nav button:hover { background: #FFD700; transform: scale(1.05); }
+
+        .progress { position: fixed; top: 0; left: 0; height: 4px; background: #FFD700; transition: width 0.3s; z-index: 1001; }
+        .slide-counter { position: fixed; top: 20px; right: 30px; font-size: 1.1rem; color: #888; z-index: 1000; background: rgba(10, 22, 40, 0.8); padding: 5px 12px; border-radius: 15px; }
+
+        .biome-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin: 15px 0; }
+        .biome { padding: 15px 10px; border-radius: 10px; text-align: center; font-size: clamp(1rem, 1.3vw, 1.15rem); }
+        .biome.beach { background: linear-gradient(135deg, #F5DEB3, #DEB887); color: #333; }
+        .biome.jungle { background: linear-gradient(135deg, #228B22, #32CD32); }
+        .biome.desert { background: linear-gradient(135deg, #EDC9AF, #D2B48C); color: #333; }
+        .biome.arctic { background: linear-gradient(135deg, #E0FFFF, #B0E0E6); color: #333; }
+        .biome.forest { background: linear-gradient(135deg, #2E8B57, #3CB371); }
+        .biome.ocean { background: linear-gradient(135deg, #006994, #4682B4); }
+        .biome.savannah { background: linear-gradient(135deg, #DAA520, #F4A460); color: #333; }
+        .biome.tundra { background: linear-gradient(135deg, #708090, #A9A9A9); }
+
+        .class-diagram { background: #1a2744; padding: 20px; border-radius: 15px; margin: 15px 0; overflow-x: auto; }
+        .class-box { background: #2d3a52; padding: 12px; border-radius: 8px; margin: 8px; display: inline-block; border-left: 4px solid #4FC3F7; font-size: clamp(0.85rem, 1.2vw, 1rem); }
+        .class-box.entity { border-left-color: #81C784; }
+        .class-box.manager { border-left-color: #FFD700; }
+        .class-box.ui { border-left-color: #F48FB1; }
+
+        .quote { font-style: italic; padding: 15px 25px; background: rgba(255,215,0,0.1); border-left: 4px solid #FFD700; margin: 15px 0; border-radius: 0 10px 10px 0; }
+
+        .tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+        .tool { background: rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 20px; font-size: 1rem; }
+
+        /* Hide scrollbar in diagram containers too */
+        .class-diagram {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .class-diagram::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Responsive adjustments for smaller screens */
+        @media (max-height: 700px) {
+            .slide { padding: 30px 40px 90px 40px; }
+            .slide.active { padding-top: 40px; }
+            h1 { margin-bottom: 15px; }
+            h2 { margin-bottom: 20px; }
+            h3 { margin: 15px 0 10px; }
+            .grid { gap: 12px; margin: 15px 0; }
+            .card { padding: 15px; }
+            li { margin: 5px 0; }
+        }
+
+        @media (max-width: 1200px) {
+            #slide7 > .grid:first-of-type {
+                grid-template-columns: 1fr 1fr !important;
+            }
+            #slide7 > .grid:last-of-type {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+            #slide9 > div {
+                grid-template-columns: 1fr !important;
+            }
+            #slide9 .class-diagram {
+                max-height: 45vh;
+            }
+        }
+
+        @media (max-width: 900px) {
+            #slide7 > .grid:first-of-type {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 25px 25px 100px 25px; }
+            .slide.active { padding-top: 35px; }
+            .nav { bottom: 15px; right: 15px; }
+            .nav button { padding: 10px 18px; font-size: 0.9rem; }
+            ul { margin-left: 25px; }
+            .biome-grid { grid-template-columns: repeat(2, 1fr); }
+            #slide7 > .grid:last-of-type {
+                grid-template-columns: 1fr 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress" id="progress"></div>
+    <div class="slide-counter" id="counter"></div>
+
+    <!-- Slide 1: Title -->
+    <section class="slide active" id="slide1">
+        <h1>🧭 Milo van Zee: World Explorer</h1>
+        <h2>An Educational Biology Game for Children</h2>
+        <p style="font-size: 1.8rem; margin: 30px 0;">Team 07 - Object-Oriented Programming</p>
+        <div class="team">
+            <div class="team-member" data-role="🚀 Lead Developer • Technical Architect • Project Lead">👨‍💻 Meggyedes</div>
+            <div class="team-member" data-role="🎨 UI Designer • Frontend Support">👨‍💻 bredtoo</div>
+            <div class="team-member" data-role="💡 Creative Director • Project Planner • System Designer">👨‍💻 iwaa0027</div>
+            <div class="team-member" data-role="🔧 QA Engineer • Code Reviewer • Technical Specialist">👨‍💻 Tyrone1234567890</div>
+        </div>
+        <p style="margin-top: 30px; color: #888;">Collaborating with: <span class="highlight">PABO Students</span> • <span class="highlight">Primary Schools</span> • <span class="highlight">Lecturer & TA</span></p>
+    </section>
+
+    <!-- Slide 2: The Problem -->
+    <section class="slide" id="slide2">
+        <h1>🔬 The Problem We're Solving</h1>
+        <div class="grid">
+            <div class="card">
+                <h4>📚 Traditional Science Education</h4>
+                <p>Textbooks present biology as static facts to memorize - lists of animals, habitats, and characteristics</p>
+            </div>
+            <div class="card">
+                <h4>😴 Low Engagement</h4>
+                <p>Children aged 9-12 find passive reading boring. They want to <em>explore</em> and <em>discover</em></p>
+            </div>
+            <div class="card">
+                <h4>🌍 Why Biology?</h4>
+                <p>Nature is all around us! Kids should understand the ecosystems they live in and why biodiversity matters</p>
+            </div>
+            <div class="card">
+                <h4>✨ Our Solution</h4>
+                <p>Learning through <span class="highlight">discovery</span> - players find animals naturally through exploration, not quizzes</p>
+            </div>
+        </div>
+        <div class="quote">"Tell me and I forget. Teach me and I remember. Involve me and I learn." — Benjamin Franklin</div>
+    </section>
+
+    <!-- Slide 3: Target Audience -->
+    <section class="slide" id="slide3">
+        <h1>👧👦 Our Target Audience</h1>
+        <div class="grid">
+            <div class="card">
+                <h4>🎯 Age Group: 9-12 years</h4>
+                <ul>
+                    <li>Groep 5-8 in Dutch primary schools</li>
+                    <li>Developing abstract thinking</li>
+                    <li>Curious about the world</li>
+                    <li>Digital natives - comfortable with games</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>🎮 What They Want</h4>
+                <ul>
+                    <li>Exploration & adventure</li>
+                    <li>Collecting & achievements</li>
+                    <li>Visual rewards (photos, badges)</li>
+                    <li>Freedom to play at their own pace</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>📱 How They Play</h4>
+                <ul>
+                    <li>Short sessions (15-30 minutes)</li>
+                    <li>Desktop computers at school</li>
+                    <li>Tablets at home</li>
+                    <li>Need bilingual support (NL/EN)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 4: Game Goals -->
+    <section class="slide" id="slide4">
+        <h1>🎯 Learning Objectives</h1>
+        <h2>What players will learn</h2>
+        <div class="grid">
+            <div class="card">
+                <h4>🦁 Animal Knowledge</h4>
+                <p>Scientific names, habitats, diet, physical characteristics, and interesting facts about 20+ animals</p>
+            </div>
+            <div class="card">
+                <h4>🌿 Biome Awareness</h4>
+                <p>Understanding why animals live where they do - climate, vegetation, food sources</p>
+            </div>
+            <div class="card">
+                <h4>🔍 Observation Skills</h4>
+                <p>Finding evidence (footprints, feathers, nests) teaches scientific observation methods</p>
+            </div>
+            <div class="card">
+                <h4>📷 Documentation</h4>
+                <p>Taking photos and keeping a journal mirrors real wildlife research</p>
+            </div>
+        </div>
+        <h3 style="margin-top: 30px;">🌍 8 Biomes to Explore</h3>
+        <div class="biome-grid">
+            <div class="biome beach">🏖️ Beach</div>
+            <div class="biome jungle">🌴 Jungle</div>
+            <div class="biome desert">🏜️ Desert</div>
+            <div class="biome arctic">❄️ Arctic</div>
+            <div class="biome forest">🌲 Forest</div>
+            <div class="biome ocean">🌊 Ocean</div>
+            <div class="biome savannah">🦒 Savannah</div>
+            <div class="biome tundra">🏔️ Tundra</div>
+        </div>
+    </section>
+
+    <!-- Slide 5: Game Design Components -->
+    <section class="slide" id="slide5">
+        <h1>🎨 Game Design</h1>
+        <h2>Key Components</h2>
+        <div class="grid">
+            <div class="card">
+                <h4>🧭 Core Loop</h4>
+                <ul>
+                    <li><strong>Explore</strong> → Move through biomes</li>
+                    <li><strong>Discover</strong> → Find animals & evidence</li>
+                    <li><strong>Document</strong> → Take photos, earn points</li>
+                    <li><strong>Learn</strong> → Read facts in journal</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>🎒 Player Features</h4>
+                <ul>
+                    <li>VHS-style camera for photos</li>
+                    <li>Backpack with collected items</li>
+                    <li>Journal with animal facts</li>
+                    <li>Badge achievement system</li>
+                    <li>World map navigation</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>🎮 Game Systems</h4>
+                <ul>
+                    <li>Point-based progression</li>
+                    <li>Zone unlock system</li>
+                    <li>Bilingual UI (NL/EN)</li>
+                    <li>Auto-save progress</li>
+                    <li>Responsive canvas design</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>🎭 Visual Style</h4>
+                <ul>
+                    <li>Colorful, child-friendly</li>
+                    <li>Procedural backgrounds</li>
+                    <li>Animated characters</li>
+                    <li>Particle effects (dust, snow)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 6: Educational Philosophy & Collaboration -->
+    <section class="slide" id="slide6">
+        <h1>🎓 Educational Philosophy & Collaboration</h1>
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <h3 style="margin-top: 0;">🤝 Collaborative Development</h3>
+                <div class="card" style="margin-bottom: 15px;">
+                    <ul style="margin-left: 20px;">
+                        <li><strong>PABO Students</strong> — Teacher training experts who provided educational insights</li>
+                        <li><strong>Lecturer & TA</strong> — Guided us throughout the development cycle</li>
+                        <li><strong>Primary Education Insights</strong> — Understanding real classroom dynamics</li>
+                    </ul>
+                </div>
+
+                <h3>❌ The Problem with Traditional Teaching</h3>
+                <div class="card">
+                    <ul style="margin-left: 20px;">
+                        <li>Biology taught in <span class="highlight">text-heavy</span> ways</li>
+                        <li>Students <em>memorize facts</em> instead of <em>experiencing</em> animal behavior</li>
+                        <li>Exciting subject feels <span style="color:#F48FB1;">static and disconnected</span></li>
+                        <li>Passive learning ≠ children's natural curiosity</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <h3 style="margin-top: 0;">🔬 Our Pedagogical Approach</h3>
+                <div class="card" style="margin-bottom: 15px; border-left: 4px solid #81C784;">
+                    <p style="margin-bottom: 10px;"><strong>Biology is about exploration, observation & discovery</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Encourage questions & investigation</li>
+                        <li>Transform passive reading → <span class="highlight">active exploration</span></li>
+                        <li>Learn through <em>direct interaction</em>, not memorization</li>
+                    </ul>
+                </div>
+
+                <h3>🔄 Mirrors Real Scientific Method</h3>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(79,195,247,0.15); padding: 15px; border-radius: 10px; flex-wrap: wrap;">
+                    <span style="background: #4FC3F7; color: #0a1628; padding: 8px 15px; border-radius: 20px; font-weight: bold;">Observe</span>
+                    <span style="color: #666;">→</span>
+                    <span style="background: #81C784; color: #0a1628; padding: 8px 15px; border-radius: 20px; font-weight: bold;">Hypothesize</span>
+                    <span style="color: #666;">→</span>
+                    <span style="background: #FFD700; color: #0a1628; padding: 8px 15px; border-radius: 20px; font-weight: bold;">Test</span>
+                    <span style="color: #666;">→</span>
+                    <span style="background: #F48FB1; color: #0a1628; padding: 8px 15px; border-radius: 20px; font-weight: bold;">Conclude</span>
+                </div>
+            </div>
+        </div>
+        <div class="quote" style="margin-top: 20px;">
+            "We chose biology because it invites learners to ask questions, investigate living things, and draw their own conclusions — not just read about them."
+        </div>
+    </section>
+
+    <!-- Slide 7: Feedback -->
+    <section class="slide" id="slide7">
+        <h1>💬 PABO Feedback</h1>
+        <p style="margin-bottom: 20px; color: #aaa; font-size: clamp(1rem, 1.8vw, 1.2rem);">Feedback from 3 groups of teacher training students</p>
+        <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            <!-- Group 1 -->
+            <div class="card" style="padding: 20px 22px;">
+                <h4 style="color: #81C784; font-size: clamp(1.1rem, 1.8vw, 1.35rem); margin-bottom: 6px;">👩‍🏫 Group 1</h4>
+                <p style="font-size: clamp(0.85rem, 1.2vw, 1rem); color: #999; margin-bottom: 12px;">Noëlle, Tijn, Quinten</p>
+                <div style="margin-bottom: 14px;">
+                    <p style="font-size: clamp(0.95rem, 1.4vw, 1.1rem); margin-bottom: 4px;"><strong style="color: #81C784;">✅ Strengths:</strong></p>
+                    <p style="font-size: clamp(0.9rem, 1.3vw, 1.05rem); color: #E0E0E0; font-style: italic;">"Taking photos and the logbook - very fun!"</p>
+                </div>
+                <p style="font-size: clamp(0.95rem, 1.4vw, 1.1rem); margin-bottom: 8px;"><strong style="color: #FFD700;">⚠️ Improve:</strong></p>
+                <ul style="font-size: clamp(0.85rem, 1.2vw, 1rem); margin-left: 18px; color: #E0E0E0; line-height: 1.5;">
+                    <li>Goal of game unclear</li>
+                    <li>Add Dutch forest animals</li>
+                    <li>Kids click away info too fast</li>
+                    <li>Add ~2 questions per animal</li>
+                    <li>Quiz when logbook is full</li>
+                </ul>
+            </div>
+            <!-- Group 2 -->
+            <div class="card" style="padding: 20px 22px;">
+                <h4 style="color: #4FC3F7; font-size: clamp(1.1rem, 1.8vw, 1.35rem); margin-bottom: 6px;">👨‍🏫 Group 2</h4>
+                <p style="font-size: clamp(0.85rem, 1.2vw, 1rem); color: #999; margin-bottom: 12px;">Mandy, Micha, Esmee, Julian</p>
+                <div style="margin-bottom: 14px;">
+                    <p style="font-size: clamp(0.95rem, 1.4vw, 1.1rem); margin-bottom: 4px;"><strong style="color: #81C784;">✅ Strengths:</strong></p>
+                    <p style="font-size: clamp(0.9rem, 1.3vw, 1.05rem); color: #E0E0E0; font-style: italic;">"Learning facts about animals"</p>
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <p style="font-size: clamp(0.95rem, 1.4vw, 1.1rem); margin-bottom: 4px;"><strong style="color: #4FC3F7;">✅ Clear:</strong></p>
+                    <p style="font-size: clamp(0.9rem, 1.3vw, 1.05rem); color: #E0E0E0;">Purpose & learning goals understood</p>
+                </div>
+                <p style="font-size: clamp(0.95rem, 1.4vw, 1.1rem); margin-bottom: 8px;"><strong style="color: #FFD700;">⚠️ Improve:</strong></p>
+                <ul style="font-size: clamp(0.85rem, 1.2vw, 1rem); margin-left: 18px; color: #E0E0E0; line-height: 1.5;">
+                    <li>Add questions about the facts</li>
+                </ul>
+            </div>
+            <!-- Group 3 -->
+            <div class="card" style="padding: 20px 22px;">
+                <h4 style="color: #F48FB1; font-size: clamp(1.1rem, 1.8vw, 1.35rem); margin-bottom: 6px;">👩‍🏫 Group 3</h4>
+                <p style="font-size: clamp(0.85rem, 1.2vw, 1rem); color: #999; margin-bottom: 12px;">Pablo, Nadia, Emma, Daan, Kiki, Lisa, Feline</p>
+                <div style="margin-bottom: 14px;">
+                    <p style="font-size: clamp(0.95rem, 1.4vw, 1.1rem); margin-bottom: 4px;"><strong style="color: #81C784;">✅ Strengths:</strong></p>
+                    <p style="font-size: clamp(0.9rem, 1.3vw, 1.05rem); color: #E0E0E0; font-style: italic;">"Pictures and info when finding animal tracks"</p>
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <p style="font-size: clamp(0.95rem, 1.4vw, 1.1rem); margin-bottom: 4px;"><strong style="color: #4FC3F7;">✅ Clear:</strong></p>
+                    <p style="font-size: clamp(0.9rem, 1.3vw, 1.05rem); color: #E0E0E0;">Game suitable for 9-12 year olds</p>
+                </div>
+                <p style="font-size: clamp(0.95rem, 1.4vw, 1.1rem); margin-bottom: 8px;"><strong style="color: #FFD700;">⚠️ Improve:</strong></p>
+                <ul style="font-size: clamp(0.85rem, 1.2vw, 1rem); margin-left: 18px; color: #E0E0E0; line-height: 1.5;">
+                    <li>Choose character skin before game</li>
+                    <li>Add items to help finish faster</li>
+                </ul>
+            </div>
+        </div>
+        <h3 style="margin-top: 30px; font-size: clamp(1.2rem, 2.2vw, 1.6rem);">🔄 How We Responded</h3>
+        <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 15px;">
+            <div style="background: rgba(129,199,132,0.2); padding: 18px 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(129,199,132,0.3);">
+                <span style="font-size: clamp(1.8rem, 3vw, 2.2rem); display: block;">🇳🇱</span>
+                <p style="font-size: clamp(0.9rem, 1.4vw, 1.1rem); margin-top: 10px; color: #E0E0E0; font-weight: 500;">Full Dutch translation</p>
+            </div>
+            <div style="background: rgba(79,195,247,0.2); padding: 18px 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(79,195,247,0.3);">
+                <span style="font-size: clamp(1.8rem, 3vw, 2.2rem); display: block;">📖</span>
+                <p style="font-size: clamp(0.9rem, 1.4vw, 1.1rem); margin-top: 10px; color: #E0E0E0; font-weight: 500;">Journal system for facts</p>
+            </div>
+            <div style="background: rgba(255,215,0,0.2); padding: 18px 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,215,0,0.3);">
+                <span style="font-size: clamp(1.8rem, 3vw, 2.2rem); display: block;">🏆</span>
+                <p style="font-size: clamp(0.9rem, 1.4vw, 1.1rem); margin-top: 10px; color: #E0E0E0; font-weight: 500;">Badge achievements</p>
+            </div>
+            <div style="background: rgba(244,143,177,0.2); padding: 18px 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(244,143,177,0.3);">
+                <span style="font-size: clamp(1.8rem, 3vw, 2.2rem); display: block;">🌍</span>
+                <p style="font-size: clamp(0.9rem, 1.4vw, 1.1rem); margin-top: 10px; color: #E0E0E0; font-weight: 500;">8 biomes including Forest</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 8: Class Diagram / OOP Design -->
+    <section class="slide" id="slide8">
+        <h1>📐 Object-Oriented Architecture</h1>
+        <h2>Key Design Patterns</h2>
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <h3>🏗️ Core Structure (66+ TypeScript files)</h3>
+                <div class="class-diagram">
+                    <div class="class-box manager">Game (Orchestrator)</div><br>
+                    <span style="color:#666">├──</span> <div class="class-box entity">Player</div>
+                    <div class="class-box entity">World</div><br>
+                    <span style="color:#666">├──</span> <div class="class-box manager">GameStateManager</div>
+                    <div class="class-box manager">LevelManager</div><br>
+                    <span style="color:#666">├──</span> <div class="class-box ui">Menu</div>
+                    <div class="class-box ui">HUD</div>
+                    <div class="class-box ui">Journal</div><br>
+                    <span style="color:#666">└──</span> <div class="class-box">GameRenderer</div>
+                    <div class="class-box">GameplayUpdater</div>
+                </div>
+            </div>
+            <div>
+                <h3>🎨 Design Patterns Used</h3>
+                <div class="card" style="margin-bottom: 15px;">
+                    <h4>Singleton Pattern</h4>
+                    <p>InputHandler, I18n, Storage, AudioManager, LevelManager</p>
+                </div>
+                <div class="card" style="margin-bottom: 15px;">
+                    <h4>Facade Pattern</h4>
+                    <p>Menu coordinates MenuRenderer + MenuInputManager + MenuStateManager</p>
+                </div>
+                <div class="card" style="margin-bottom: 15px;">
+                    <h4>Composition</h4>
+                    <p>Animal = AnimalBehavior + AnimalRenderer</p>
+                </div>
+                <div class="card">
+                    <h4>Abstract Base Class</h4>
+                    <p>BaseScene → BiomeSelectScreen, ZoneSelectScreen...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 9: Entity Relationships -->
+    <section class="slide" id="slide9">
+        <h1>🔗 Class Diagram & Entity Relationships</h1>
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 25px; align-items: start;">
+            <!-- SVG Diagram -->
+            <div class="class-diagram" style="padding: 15px; background: #fff; border-radius: 12px; max-height: 65vh; overflow: auto;">
+                <img src="Class_diagram.svg" alt="Class Diagram" style="width: 100%; height: auto; display: block;">
+            </div>
+            <!-- Explanations -->
+            <div>
+                <h3 style="margin-top: 0;">🔗 Relationship Types</h3>
+                <div class="card" style="margin-bottom: 12px; padding: 15px;">
+                    <h4>◆ Composition (Has-A, owns)</h4>
+                    <p style="font-size: 1rem; margin: 0;"><strong>Game</strong> owns Player, World, Managers<br>
+                    <strong>Animal</strong> owns Behavior + Renderer<br>
+                    <em>If parent dies, children die too</em></p>
+                </div>
+                <div class="card" style="margin-bottom: 12px; padding: 15px;">
+                    <h4>◇ Association (Uses)</h4>
+                    <p style="font-size: 1rem; margin: 0;"><strong>World</strong> → Animal[], Evidence[]<br>
+                    <strong>LevelManager</strong> → Animal[]<br>
+                    <em>Objects exist independently</em></p>
+                </div>
+                <div class="card" style="margin-bottom: 12px; padding: 15px;">
+                    <h4>▷ Inheritance (Is-A)</h4>
+                    <p style="font-size: 1rem; margin: 0;"><strong>BaseScene</strong> → BiomeSelectScreen<br>
+                    <strong>BaseBiome</strong> → ForestBiome, DesertBiome...<br>
+                    <em>Child extends parent behavior</em></p>
+                </div>
+                <h3>🔄 Data Flow</h3>
+                <div class="card" style="padding: 15px;">
+                    <p style="font-size: 1rem; margin: 0;">
+                        <strong>1.</strong> Game.loop() → calls update() + render()<br>
+                        <strong>2.</strong> InputHandler → Player movement<br>
+                        <strong>3.</strong> Player ↔ World → collision detection<br>
+                        <strong>4.</strong> InteractionManager → Animal discovery<br>
+                        <strong>5.</strong> HUD/Journal → displays game state
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 10: Live Demo Placeholder -->
+    <section class="slide" id="slide10">
+        <h1>🎮 Live Demo</h1>
+        <h2>Let's explore the game!</h2>
+        <div style="text-align: center; margin: 40px 0;">
+            <p style="font-size: 2rem; color: #FFD700;">🧭 Milo van Zee: World Explorer</p>
+            <p style="margin-top: 20px;">Switch to the game window to demonstrate:</p>
+            <div class="grid" style="max-width: 800px; margin: 30px auto;">
+                <div class="card">
+                    <h4>📍 Menu Navigation</h4>
+                    <p>Language switch, Start game</p>
+                </div>
+                <div class="card">
+                    <h4>🌍 Zone Selection</h4>
+                    <p>Choose biome to explore</p>
+                </div>
+                <div class="card">
+                    <h4>🦎 Animal Discovery</h4>
+                    <p>Find animals, collect evidence</p>
+                </div>
+                <div class="card">
+                    <h4>📷 VHS Camera</h4>
+                    <p>Take photos, zoom controls</p>
+                </div>
+            </div>
+            <p style="margin-top: 30px; color: #888;">Press <kbd style="background:#333;padding:5px 10px;border-radius:5px;">←</kbd> / <kbd style="background:#333;padding:5px 10px;border-radius:5px;">→</kbd> to navigate slides</p>
+        </div>
+    </section>
+
+    <!-- Slide 11: How We Worked -->
+    <section class="slide" id="slide11">
+        <h1>👥 How We Worked</h1>
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <h3>📅 Daily Process</h3>
+                <ul>
+                    <li>Morning stand-ups (15 min)</li>
+                    <li>Sprint planning sessions</li>
+                    <li>Code reviews before merging</li>
+                    <li>Weekly retrospectives</li>
+                </ul>
+                <h3 style="margin-top: 30px;">🛠️ Tools Used</h3>
+                <div class="tools">
+                    <span class="tool">GitHub</span>
+                    <span class="tool">VS Code</span>
+                    <span class="tool">TypeScript</span>
+                    <span class="tool">Discord</span>
+                    <span class="tool">Trello / Jira</span>
+                </div>
+            </div>
+            <div>
+                <h3>🌿 Git Workflow</h3>
+                <div class="card">
+                    <ul>
+                        <li><code>main</code> - Production-ready code</li>
+                        <li><code>develop</code> - Integration branch</li>
+                        <li><code>feature/*</code> - Individual features</li>
+                        <li>Pull requests for all merges</li>
+                    </ul>
+                </div>
+                <h3 style="margin-top: 20px;">👨‍👩‍👧‍👦 Role Distribution</h3>
+                <div class="card">
+                    <ul>
+                        <li>Game mechanics & entities</li>
+                        <li>UI components & rendering</li>
+                        <li>Data & translations</li>
+                        <li>Testing & integration</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 12: What We Learned -->
+    <section class="slide" id="slide12">
+        <h1>📚 What We Learned</h1>
+        <div class="grid">
+            <div class="card">
+                <h4>💻 Technical Skills</h4>
+                <ul>
+                    <li>TypeScript & strong typing</li>
+                    <li>HTML5 Canvas game development</li>
+                    <li>OOP design patterns in practice</li>
+                    <li>ES Modules & build systems</li>
+                    <li>Git collaboration workflows</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>🎮 Game Development</h4>
+                <ul>
+                    <li>Game loop architecture</li>
+                    <li>State management in games</li>
+                    <li>Asset loading & preloading</li>
+                    <li>Input handling (keyboard/mouse)</li>
+                    <li>Responsive canvas design</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>🤝 Teamwork</h4>
+                <ul>
+                    <li>Breaking large tasks into pieces</li>
+                    <li>Communication is key</li>
+                    <li>Code reviews improve quality</li>
+                    <li>Testing saves time long-term</li>
+                    <li>Documentation helps everyone</li>
+                </ul>
+            </div>
+        </div>
+        <div class="quote" style="margin-top: 30px;">
+            "The best way to learn programming is to build something you're excited about."
+        </div>
+    </section>
+
+    <!-- Slide 13: Thank You -->
+    <section class="slide" id="slide13">
+        <div style="text-align: center;">
+            <h1 style="font-size: 4rem;">🎉 Thank You!</h1>
+            <h2 style="margin: 30px 0;">Questions?</h2>
+            <p style="font-size: 1.5rem; margin-top: 50px;">
+                <span class="emoji">🧭</span> Milo van Zee: World Explorer
+            </p>
+            <p style="color: #888; margin-top: 20px;">Team 07 - Object-Oriented Programming</p>
+            <div style="margin-top: 50px;">
+                <p style="color: #4FC3F7;">🔗 GitHub Repository</p>
+                <p style="color: #81C784; margin-top: 10px;">🎮 Try the game: Open index.html</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <button onclick="prevSlide()">← Previous</button>
+        <button onclick="nextSlide()">Next →</button>
+    </nav>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 13;
+
+        function showSlide(n) {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            const slide = document.getElementById(`slide${n}`);
+            if (slide) {
+                slide.classList.add('active');
+                currentSlide = n;
+                // Scroll to top when changing slides
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+            document.getElementById('progress').style.width = `${(n / totalSlides) * 100}%`;
+            document.getElementById('counter').textContent = `${n} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) showSlide(currentSlide - 1);
+        }
+
+        document.addEventListener('keydown', e => {
+            // Prevent space from scrolling when navigating
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            }
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        showSlide(1);
+    </script>
+</body>
+</html>
+
